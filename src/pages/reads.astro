@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { formatMonth } from '../site';
+
+const TYPES = {
+  book: { label: 'Book', color: 'var(--yellow)', thumb: 'cover' },
+  post: { label: 'Blog post', color: 'var(--blue)', thumb: 'thumb' },
+} as const;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const reads = (await getCollection('reads')).map((r) => r.data).sort((a, b) => b.date.localeCompare(a.date));
+const chips = [
+  { key: 'all', label: 'All', count: reads.length },
+  { key: 'book', label: 'Books', count: reads.filter((r) => r.type === 'book').length },
+  { key: 'post', label: 'Blog posts', count: reads.filter((r) => r.type === 'post').length },
+];
+const isExternal = (url: string) => /^https?:\/\//.test(url);
+---
+<Base title="Reads" nav="reads">
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Recent Reads</h1>
+        <div class="squiggle" style="width:min(240px,60%);background:var(--green);margin-top:10px"></div>
+        <p class="reads-intro">Books and posts I've been reading lately, with a quick note on each.</p>
+      </div>
+      <div class="sticky" style="background:var(--soft-yellow);padding:14px 18px;transform:rotate(5deg);font-size:17px;line-height:1.15" aria-hidden="true">READ<br />THINK<br />BUILD…</div>
+    </div>
+
+    <div class="chips" role="group" aria-label="Filter by type" style="margin-bottom:26px">
+      {chips.map((c) => (
+        <button type="button" class="chip" data-type={c.key} aria-pressed={c.key === 'all' ? 'true' : 'false'}>
+          {c.label}<span class="count">{c.count}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="list-box">
+      {reads.map((r) => {
+        const t = TYPES[r.type];
+        const cover = r.cover?.startsWith('/') ? `${base}${r.cover}` : r.cover;
+        return (
+          <a class="read-row row-link" href={r.url} data-read={r.type} {...(isExternal(r.url) ? { target: '_blank', rel: 'noopener' } : {})}>
+            <span class:list={['thumb', r.type, 'halftone-sm']} style={`--c:${t.color}`}>
+              {cover ? <img src={cover} alt="" loading="lazy" /> : <span>{t.thumb}</span>}
+            </span>
+            <span class="body">
+              <span class="top">
+                <span class="type" style={`--c:${t.color}`}>{t.label}</span>
+                <span class="when">Read {formatMonth(r.date)}</span>
+              </span>
+              <span class="title">{r.title}</span>
+              <span class="author">{r.author}</span>
+              <span class="note">{r.note}</span>
+            </span>
+            <span class="arrow">↗</span>
+          </a>
+        );
+      })}
+    </div>
+  </main>
+</Base>
+
+<script>
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-read]')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-type]')];
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      const type = chip.dataset.type;
+      for (const c of chips) c.setAttribute('aria-pressed', String(c === chip));
+      for (const r of rows) r.hidden = type !== 'all' && r.dataset.read !== type;
+    });
+  }
+</script>

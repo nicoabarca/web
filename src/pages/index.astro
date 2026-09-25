@@ -1,0 +1,91 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import { SITE, HOME_LIMIT, getPosts, formatDate, tagColor } from '../site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const allProjects = (await getCollection('projects')).map((p) => p.data).sort((a, b) => a.rank - b.rank);
+const projects = allProjects.slice(0, HOME_LIMIT);
+const hasMoreProjects = allProjects.length > HOME_LIMIT;
+const posts = await getPosts();
+const homePosts = posts.slice(0, HOME_LIMIT);
+const latest = posts[0];
+---
+<Base nav="about">
+  <main class="home">
+    <div class="hero">
+      <div>
+        <div class="hi-bubble">HI!</div>
+        <h1>Nicolás<br />Abarca</h1>
+        <div class="squiggle"></div>
+        <p class="tagline">Engineer, builder, writer.</p>
+        <p class="intro">I write about software, data, process mining, and things I am learning along the way. Notes, ideas, and experiments from the intersection of technology and real-world problems.</p>
+        <div class="socials">
+          <a class="social" href={SITE.github} target="_blank" rel="noopener">
+            <span class="badge" style="--c:var(--yellow)">GH</span>
+            <span class="text"><b>GitHub</b><small>@{SITE.githubUser}</small></span>
+          </a>
+          <a class="social" href={SITE.linkedin} target="_blank" rel="noopener">
+            <span class="badge" style="--c:var(--blue)">in</span>
+            <span class="text"><b>LinkedIn</b><small>{SITE.name}</small></span>
+          </a>
+        </div>
+      </div>
+      <div class="portrait-wrap" aria-hidden="true">
+        <div class="action-lines"><span></span><span></span><span></span></div>
+        <div class="polaroid">
+          <div class="photo"><span class="art-label">portrait · comic avatar</span></div>
+        </div>
+        <div class="starburst"><div>BUILD<br />LEARN<br />WRITE<br />REPEAT</div></div>
+      </div>
+    </div>
+
+    <div class="home-cols">
+      <section style="--c:var(--yellow)">
+        <div class="col-head">
+          <h2>Projects</h2>
+          {hasMoreProjects && <a href={SITE.allProjects} target="_blank" rel="noopener">All projects →</a>}
+        </div>
+        <div class="squiggle" style="width:130px"></div>
+        <div class="list-box">
+          {projects.map((p) => (
+            <a class="home-row row-link" href={p.url} target="_blank" rel="noopener">
+              <span class="dot" style={`--c:var(--${p.color})`}></span>
+              <span class="body">
+                <span class="name">{p.name}</span>
+                <span class="desc">{p.desc}</span>
+              </span>
+              <span class="gh">GitHub ↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section style="--c:var(--pink)">
+        <div class="col-head">
+          <h2>Blog</h2>
+          <a href={`${base}/blog/`}>All posts →</a>
+        </div>
+        <div class="squiggle" style="width:90px"></div>
+        <div class="list-box">
+          {homePosts.map((p) => (
+            <a class="home-row post row-link" href={`${base}/blog/${p.id}/`}>
+              <Art class="thumb" cover={p.data.cover} color={tagColor(p.data.tags[0])} small />
+              <span class="body">
+                <span class="title">{p.data.title}</span>
+                <time class="date" datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+              </span>
+              <span class="arrow">→</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <div class="home-foot">
+      <a class="btn primary" href={`${base}/blog/`}>Read the Blog <span>→</span></a>
+      {latest && <a class="btn" href={`${base}/blog/${latest.id}/`}>Latest post</a>}
+      <div class="scrawl" aria-hidden="true">IDEAS · CODE · DATA<br />PROCESSES · PEOPLE</div>
+    </div>
+  </main>
+</Base>

@@ -1,0 +1,9 @@
+[
+  { "id": "pm-visualizer", "name": "pm-visualizer", "desc": "Interactive process maps from event logs", "url": "https://github.com/nicoabarca/pm-visualizer", "color": "pink", "rank": 1 },
+  { "id": "local-notes", "name": "local-notes", "desc": "Offline-first notes app with Dexie + sync", "url": "https://github.com/nicoabarca/local-notes", "color": "blue", "rank": 2 },
+  { "id": "eventlog-tools", "name": "eventlog-tools", "desc": "CLI helpers for cleaning event logs", "url": "https://github.com/nicoabarca/eventlog-tools", "color": "yellow", "rank": 4 },
+  { "id": "sveltekit-tauri-starter", "name": "sveltekit-tauri-starter", "desc": "Desktop app starter template", "url": "https://github.com/nicoabarca/sveltekit-tauri-starter", "color": "green", "rank": 5 },
+  { "id": "md-blog", "name": "md-blog", "desc": "The Markdown engine behind this site", "url": "https://github.com/nicoabarca/md-blog", "color": "pink", "rank": 3 },
+  { "id": "dotfiles", "name": "dotfiles", "desc": "My dev environment setup", "url": "https://github.com/nicoabarca/dotfiles", "color": "blue", "rank": 7 },
+  { "id": "csv-sketch", "name": "csv-sketch", "desc": "Quick charts from CSV files", "url": "https://github.com/nicoabarca/csv-sketch", "color": "yellow", "rank": 6 }
+]
