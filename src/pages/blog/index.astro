@@ -1,9 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Art from '../../components/Art.astro';
-import { BLOG_TAGS, getPosts, formatDate, tagColor } from '../../site';
+import { FEATURES, BLOG_TAGS, getPosts, formatDate, tagColor } from '../../site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+if (!FEATURES.blog) return Astro.redirect(`${base}/`);
 const posts = await getPosts();
 const tags = ['All', ...BLOG_TAGS];
 ---
@@ -47,7 +48,7 @@ const tags = ['All', ...BLOG_TAGS];
         </a>
       ))}
       <div class="grid-sticky" data-sticky aria-hidden="true">
-        <div class="sticky">SAME QUESTIONS<br />DIFFERENT<br />PERSPECTIVES<br />PROGRESS…</div>
+        <div class="sticky">I NEED<br />TO WRITE<br />MORE…</div>
       </div>
     </div>
 
@@ -55,7 +56,6 @@ const tags = ['All', ...BLOG_TAGS];
 
     <div class="blog-foot">
       <span class="count-label" data-count aria-live="polite">{posts.length} of {posts.length} posts · all topics</span>
-      <div class="stack-badge">Simple stack: Markdown-powered blog</div>
     </div>
   </main>
 </Base>

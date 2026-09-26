@@ -2,9 +2,10 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Art from '../../components/Art.astro';
-import { getPosts, formatDate, readTime, tagColor } from '../../site';
+import { FEATURES, getPosts, formatDate, readTime, tagColor } from '../../site';
 
 export async function getStaticPaths() {
+  if (!FEATURES.blog) return [];
   const posts = await getPosts();
   const n = posts.length;
   // Posts are newest first; "previous" is the newer neighbour, "next" the older one (wrapping, as in the design).

@@ -2,25 +2,22 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Art from '../components/Art.astro';
-import { SITE, HOME_LIMIT, getPosts, formatDate, tagColor } from '../site';
+import { SITE, FEATURES, HOME_LIMIT, getPosts, formatDate, tagColor } from '../site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const allProjects = (await getCollection('projects')).map((p) => p.data).sort((a, b) => a.rank - b.rank);
 const projects = allProjects.slice(0, HOME_LIMIT);
 const hasMoreProjects = allProjects.length > HOME_LIMIT;
-const posts = await getPosts();
-const homePosts = posts.slice(0, HOME_LIMIT);
-const latest = posts[0];
+const homePosts = FEATURES.blog ? (await getPosts()).slice(0, HOME_LIMIT) : [];
 ---
 <Base nav="about">
   <main class="home">
     <div class="hero">
       <div>
-        <div class="hi-bubble">HI!</div>
         <h1>Nicolás<br />Abarca</h1>
         <div class="squiggle"></div>
-        <p class="tagline">Engineer, builder, writer.</p>
-        <p class="intro">I write about software, data, process mining, and things I am learning along the way. Notes, ideas, and experiments from the intersection of technology and real-world problems.</p>
+        <p class="tagline">Master's student in Computer Science</p>
+        <p class="intro">Here you'll find my projects, some writing (mostly about software) and a few thoughts on life. If you're a human: hello! If you're a robot: beep boop.</p>
         <div class="socials">
           <a class="social" href={SITE.github} target="_blank" rel="noopener">
             <span class="badge" style="--c:var(--yellow)">GH</span>
@@ -32,12 +29,11 @@ const latest = posts[0];
           </a>
         </div>
       </div>
-      <div class="portrait-wrap" aria-hidden="true">
-        <div class="action-lines"><span></span><span></span><span></span></div>
+      <div class="portrait-wrap">
         <div class="polaroid">
-          <div class="photo"><span class="art-label">portrait · comic avatar</span></div>
+          <div class="photo"><img src={`${base}/portrait.jpg`} alt="Comic-style portrait of Nicolás Abarca" width="900" height="675" /></div>
         </div>
-        <div class="starburst"><div>BUILD<br />LEARN<br />WRITE<br />REPEAT</div></div>
+        <div class="starburst" aria-hidden="true"><div>FROM<br />CHILE<br />🇨🇱</div></div>
       </div>
     </div>
 
@@ -61,7 +57,7 @@ const latest = posts[0];
           ))}
         </div>
       </section>
-      <section style="--c:var(--pink)">
+      {FEATURES.blog && <section style="--c:var(--pink)">
         <div class="col-head">
           <h2>Blog</h2>
           <a href={`${base}/blog/`}>All posts →</a>
@@ -79,13 +75,7 @@ const latest = posts[0];
             </a>
           ))}
         </div>
-      </section>
-    </div>
-
-    <div class="home-foot">
-      <a class="btn primary" href={`${base}/blog/`}>Read the Blog <span>→</span></a>
-      {latest && <a class="btn" href={`${base}/blog/${latest.id}/`}>Latest post</a>}
-      <div class="scrawl" aria-hidden="true">IDEAS · CODE · DATA<br />PROCESSES · PEOPLE</div>
+      </section>}
     </div>
   </main>
 </Base>
