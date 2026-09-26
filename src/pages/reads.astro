@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { formatMonth } from '../site';
+import { FEATURES, formatMonth } from '../site';
 
 const TYPES = {
   book: { label: 'Book', color: 'var(--yellow)', thumb: 'cover' },
@@ -9,6 +9,7 @@ const TYPES = {
 } as const;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+if (!FEATURES.reads) return Astro.redirect(`${base}/`);
 const reads = (await getCollection('reads')).map((r) => r.data).sort((a, b) => b.date.localeCompare(a.date));
 const chips = [
   { key: 'all', label: 'All', count: reads.length },

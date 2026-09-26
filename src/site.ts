@@ -2,11 +2,18 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const SITE = {
   name: 'Nicolás Abarca',
+  handle: 'nicoabarca',
   description: 'Engineer, builder, writer. Notes on software, data, process mining and things I am learning.',
   github: 'https://github.com/nicoabarca',
   githubUser: 'nicoabarca',
   linkedin: 'https://www.linkedin.com/in/nicolas-a-08b9a312b',
   allProjects: 'https://github.com/nicoabarca?tab=repositories',
+};
+
+/** Sections that are hidden until they have content. Disabled pages redirect home and drop out of the nav. */
+export const FEATURES = {
+  blog: false,
+  reads: false,
 };
 
 export const HOME_LIMIT = 5;
