@@ -42,6 +42,9 @@ input::placeholder { color: var(--muted); }
 ::selection { background: var(--ink); color: var(--bg); }
 ascii-art > pre { line-height: 0.6; }
 [hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .muted { color: var(--muted); }
@@ -121,6 +124,7 @@ a.muted:hover { color: var(--accent); }
 }
 .prose h2::before { content: counter(sec, decimal-leading-zero); color: var(--muted); font-weight: 400; }
 .prose h3 { margin: 0; font-family: var(--sans); font-size: 20px; font-weight: 700; }
+.prose :is(h2, h3) { scroll-margin-top: 32px; }
 @media (max-width: 768px) {
   .prose { font-size: 16px; }
   .prose h2 { font-size: 21px; }

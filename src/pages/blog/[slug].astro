@@ -14,60 +14,107 @@ export async function getStaticPaths() {
 }
 
 const { post, prev, next } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const { title, date, description, tags, piece, art, sticker } = post.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sections = headings.filter((h) => h.depth <= 3);
+let sec = 0;
+// Numbers mirror the `sec` counter that .prose h2::before renders.
+const toc = sections.length === 0 ? [] : [
+  { depth: 1, slug: 'top', text: title, num: undefined },
+  ...sections.map((h) => ({ ...h, num: h.depth === 2 ? String(++sec).padStart(2, '0') : undefined })),
+];
 ---
 <Base title={title} description={description} nav="blog">
-  <article class="article">
-    <div class="head">
-      <a class="muted crumb" href={`${base}/blog/`}>~/blog/<span>{post.id}</span></a>
-      <h1>{title}</h1>
-      <div class="muted meta">
-        <time datetime={date.toISOString()}>{isoDate(date)}</time>
-        <span>·</span>
-        <span>{readTime(post)}</span>
-        <span>·</span>
-        <span class="tags">{tags.map((t) => <span>{tagSlug(t)}</span>)}</span>
-      </div>
-      <p class="muted lede">{description}</p>
-    </div>
-
-    <figure>
-      <div class="art" aria-hidden="true">
-        <ascii-art piece={piece} mono="" label={art}></ascii-art>
-      </div>
-      <figcaption class="muted">
-        <span>fig. {art}</span>
-        {sticker && <span>“{sticker}”</span>}
-      </figcaption>
-    </figure>
-
-    <div class="prose">
-      <Content />
-    </div>
-
-    <footer class="post-foot">
-      {prev.id !== post.id && (
-        <div class="adjacent">
-          <a href={`${base}/blog/${prev.id}/`}>
-            <span class="muted small">← previous</span>
-            <b>{prev.data.title}</b>
-          </a>
-          <a class="next" href={`${base}/blog/${next.id}/`}>
-            <span class="muted small">next →</span>
-            <b>{next.data.title}</b>
-          </a>
+  <div class="post">
+    {toc.length > 0 && (
+      <nav class="toc" aria-label="On this page">
+        <span class="muted">on this page</span>
+        <ul>
+          {toc.map((h) => (
+            <li style={`--depth:${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.num && <span class="muted">{h.num}</span>}{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <article class="article">
+      <div class="head">
+        <a class="muted crumb" href={`${base}/blog/`}>~/blog/<span>{post.id}</span></a>
+        <h1 id="top">{title}</h1>
+        <div class="muted meta">
+          <time datetime={date.toISOString()}>{isoDate(date)}</time>
+          <span>·</span>
+          <span>{readTime(post)}</span>
+          <span>·</span>
+          <span class="tags">{tags.map((t) => <span>{tagSlug(t)}</span>)}</span>
         </div>
-      )}
-      <a class="muted" href={`${base}/blog/`}>$ cd ..</a>
-    </footer>
-  </article>
+        <p class="muted lede">{description}</p>
+      </div>
+
+      <figure>
+        <div class="art" aria-hidden="true">
+          <ascii-art piece={piece} mono="" label={art}></ascii-art>
+        </div>
+        <figcaption class="muted">
+          <span>fig. {art}</span>
+          {sticker && <span>“{sticker}”</span>}
+        </figcaption>
+      </figure>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <footer class="post-foot">
+        {prev.id !== post.id && (
+          <div class="adjacent">
+            <a href={`${base}/blog/${prev.id}/`}>
+              <span class="muted small">← previous</span>
+              <b>{prev.data.title}</b>
+            </a>
+            <a class="next" href={`${base}/blog/${next.id}/`}>
+              <span class="muted small">next →</span>
+              <b>{next.data.title}</b>
+            </a>
+          </div>
+        )}
+        <a class="muted" href={`${base}/blog/`}>$ cd ..</a>
+      </footer>
+    </article>
+  </div>
 </Base>
 
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  let queued = false;
+  // A clicked link stays active until the reader scrolls by hand; near the bottom its heading may never reach the line.
+  let pinned = -1;
+  const update = () => {
+    queued = false;
+    // A low line (just past scroll-margin-top) keeps a clicked link active even when the next heading is close below it.
+    let active = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= 80) active = i; });
+    // Trailing short sections can never reach the line, so the bottom of the page claims the last one.
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) active = links.length - 1;
+    if (pinned >= 0) active = pinned;
+    links.forEach((a, i) => (i === active ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  if (links.length) {
+    links.forEach((a, i) => a.addEventListener('click', () => { pinned = i; update(); }));
+    for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, () => { pinned = -1; }, { passive: true });
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+</script>
+
 <style>
+  /* Side tracks absorb the leftover width, so the article sits where margin: 0 auto would put it. */
+  .post { flex: 1; display: grid; grid-template-columns: 1fr minmax(0, calc(720px + 2 * var(--gutter))) 1fr; }
   .article {
-    width: 100%; max-width: calc(720px + 2 * var(--gutter)); margin: 0 auto; flex: 1;
+    grid-column: 2; width: 100%;
     padding: clamp(32px, 6vw, 64px) var(--gutter);
     display: flex; flex-direction: column; gap: 28px;
   }
@@ -78,6 +125,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   h1 {
     margin: 0; font-family: var(--sans); letter-spacing: -0.025em;
     font-size: clamp(28px, 5vw, 44px); line-height: 1.1; font-weight: 700; text-wrap: balance;
+    scroll-margin-top: 32px;
   }
   .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .tags { display: flex; gap: 10px; }
@@ -103,4 +151,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .adjacent .next { text-align: right; }
   .small { font-size: 12px; }
   .post-foot > a { align-self: flex-start; }
+
+  .toc { display: none; }
+  @media (min-width: 1200px) {
+    .toc {
+      grid-column: 1; grid-row: 1; justify-self: end; align-self: start;
+      position: sticky; top: 0; width: min(210px, 100% - var(--gutter)); max-height: 100vh; overflow-y: auto;
+      padding: clamp(32px, 6vw, 64px) 0 32px;
+      display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.5;
+    }
+  }
+  .toc ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  /* One step = the "01 " prefix width, so each level's text lines up under its parent's title. */
+  .toc li { font-family: var(--mono); padding-left: calc((var(--depth) - 1) * (2ch + 8px)); }
+  .toc a { display: flex; gap: 8px; padding-left: 10px; border-left: 1px solid transparent; color: var(--muted); }
+  .toc a:hover { color: var(--accent); }
+  .toc a[aria-current] { color: var(--ink); border-left-color: var(--ink); }
 </style>
