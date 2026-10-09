@@ -16,10 +16,8 @@ npm run preview
 | What | Where |
 | --- | --- |
 | Blog posts | `src/content/blog/*.md`: one file per post; the file name becomes the URL slug |
-| Projects (`/projects/`) | `src/data/projects.json`: `rank` sets the order |
-| Recent reads (`/reads/`, not linked from the nav) | `src/data/reads.json`: `type` is `book` or `post`; `date` is `YYYY-MM` |
+| Projects (`/projects/`) | The `projects` list at the top of `src/pages/projects.astro`, in display order |
 | Name, socials, blog filter tags | `src/site.ts` |
-| Show or hide the blog and reads | `FEATURES` in `src/site.ts`: a disabled section drops out of the nav and its pages redirect home |
 
 Post frontmatter: `title`, `date`, `description` (the intro under the title), `tags` (the first tag is shown on the blog list), and optional `piece` (an [ascii.rest](https://ascii.rest/) piece drawn above the post), `art` (the figure caption), `sticker` (a quote beside the caption), `readTime` and `draft`.
 
@@ -31,6 +29,4 @@ Inside a post you can use these HTML blocks. Leave blank lines around the Markdo
 - `<mark>` highlights text, and `<code class="hl">` gives a filled inline code chip.
 
 `##` headings are numbered automatically.
-
-The reads in `src/data/reads.json` are placeholders. Replace them with your own.
 

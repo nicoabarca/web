@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { file, glob } from 'astro/loaders';
+import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const blog = defineCollection({
@@ -23,28 +23,4 @@ const blog = defineCollection({
   }),
 });
 
-const projects = defineCollection({
-  loader: file('./src/data/projects.json'),
-  schema: z.object({
-    name: z.string(),
-    desc: z.string(),
-    url: z.string().url(),
-    /** Lower = listed first. */
-    rank: z.number(),
-  }),
-});
-
-const reads = defineCollection({
-  loader: file('./src/data/reads.json'),
-  schema: z.object({
-    type: z.enum(['book', 'post']),
-    title: z.string(),
-    author: z.string(),
-    /** Month read, e.g. "2026-09". Newest first on the page. */
-    date: z.string().regex(/^\d{4}-\d{2}$/),
-    note: z.string(),
-    url: z.string(),
-  }),
-});
-
-export const collections = { blog, projects, reads };
+export const collections = { blog };

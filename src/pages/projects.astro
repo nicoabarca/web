@@ -1,15 +1,19 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 
-const projects = (await getCollection('projects')).map((p) => p.data).sort((a, b) => a.rank - b.rank);
+// Listed in this order.
+const projects = [
+  { name: 'prodiff', desc: 'Local analysis tool for detecting process differences between variants', url: 'https://github.com/nicoabarca/prodiff' },
+  { name: 'process-performance-indicators', desc: 'Python library for calculating process performance indicators', url: 'https://github.com/nicoabarca/process-performance-indicators' },
+  { name: 'mpvis', desc: 'Python library for multi-perspective process visualization', url: 'https://github.com/nicoabarca/mpvis' },
+];
 ---
 <Base title="Projects" nav="projects">
   <main class="page">
     <div class="page-head">
       <span class="muted">$ ls ~/projects</span>
       <h1>projects</h1>
-      <span class="muted lede">Open-source tools I've built, mostly around process mining.</span>
+      <span class="muted lede">Open-source tools I've built</span>
     </div>
     <div class="rows">
       {projects.map((p, i) => (

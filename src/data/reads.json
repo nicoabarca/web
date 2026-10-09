@@ -1,7 +1,0 @@
-[
-  { "id": "ddia", "type": "book", "title": "Designing Data-Intensive Applications", "author": "Martin Kleppmann", "date": "2026-09", "note": "Still the best map of how data systems trade off consistency and speed.", "url": "#" },
-  { "id": "local-first-essay", "type": "post", "title": "Local-first software: you own your data", "author": "Ink & Switch", "date": "2026-09", "note": "The essay that got me into local-first. Worth rereading.", "url": "#" },
-  { "id": "process-mining", "type": "book", "title": "Process Mining: Data Science in Action", "author": "Wil van der Aalst", "date": "2026-08", "note": "Dense but foundational. Chapters on conformance checking are gold.", "url": "#" },
-  { "id": "crdt-notes", "type": "post", "title": "Notes on building with CRDTs", "author": "Some engineering blog", "date": "2026-08", "note": "Practical pitfalls when syncing offline edits.", "url": "#" },
-  { "id": "pragmatic", "type": "book", "title": "The Pragmatic Programmer", "author": "Andrew Hunt & David Thomas", "date": "2026-07", "note": "Reread after years. Different lessons stood out this time.", "url": "#" }
-]

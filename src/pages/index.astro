@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE, FEATURES, getPosts, readTime, isoDate } from '../site';
+import { SITE, getPosts, readTime, isoDate } from '../site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const posts = FEATURES.blog ? (await getPosts()).slice(0, 3) : [];
+const posts = (await getPosts()).slice(0, 3);
 ---
 <Base>
   <section class="hero">
@@ -17,7 +17,7 @@ const posts = FEATURES.blog ? (await getPosts()).slice(0, 3) : [];
         <div class="shade" aria-hidden="true">{'▒'.repeat(5000)}</div>
         <div class="card">
           <h1>{SITE.name}</h1>
-          <p>I'm a software engineer focused on full-stack development. Alongside that, I'm pursuing a master's degree with research in process mining.</p>
+          <p>I'm a <b>software engineer</b> focused on full-stack development. Alongside that, I'm pursuing a master's degree with research in process mining.</p>
           <p>Here you'll find my projects, some writing and a few thoughts on life. If you're a human: hello! If you're a robot: beep boop.</p>
           <div class="links">
             <a href={SITE.github} target="_blank" rel="noopener">[github ↗]</a>

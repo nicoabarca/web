@@ -6,7 +6,7 @@ import '@fontsource/inter/400-italic.css';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/700.css';
 import '../styles/global.css';
-import { SITE, FEATURES } from '../site';
+import { SITE } from '../site';
 
 interface Props {
   title?: string;
@@ -18,9 +18,9 @@ const { title, description = SITE.description, nav } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.name}` : SITE.name;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const links = [
-  { id: 'blog', label: '[blog]', href: `${base}/blog/`, on: FEATURES.blog },
-  { id: 'projects', label: '[projects]', href: `${base}/projects/`, on: true },
-].filter((l) => l.on);
+  { id: 'blog', label: '[blog]', href: `${base}/blog/` },
+  { id: 'projects', label: '[projects]', href: `${base}/projects/` },
+] as const;
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
