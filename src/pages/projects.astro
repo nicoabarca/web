@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const projects = (await getCollection('projects')).map((p) => p.data).sort((a, b) => a.rank - b.rank);
+---
+<Base title="Projects" nav="projects">
+  <main class="page">
+    <div class="page-head">
+      <span class="muted">$ ls ~/projects</span>
+      <h1>projects</h1>
+      <span class="muted lede">Open-source tools I've built, mostly around process mining.</span>
+    </div>
+    <div class="rows">
+      {projects.map((p, i) => (
+        <a class="row project" href={p.url} target="_blank" rel="noopener">
+          <span class="line">
+            <span class="muted">{String(i + 1).padStart(2, '0')}</span>
+            <span class="name">{p.name}</span>
+            <span class="dots" aria-hidden="true">{'·'.repeat(120)}</span>
+            <span class="muted">↗</span>
+          </span>
+          <span class="desc muted">{p.desc}</span>
+        </a>
+      ))}
+    </div>
+  </main>
+</Base>
+
+<style>
+  .project { display: flex; flex-direction: column; gap: 2px; }
+  .line { display: flex; gap: 12px; align-items: baseline; }
+  .name { font-weight: 700; overflow-wrap: anywhere; }
+  .dots { flex: 1; min-width: 20px; overflow: hidden; white-space: nowrap; color: var(--line); }
+  .desc { font-family: var(--sans); padding-left: 34px; text-wrap: pretty; }
+</style>

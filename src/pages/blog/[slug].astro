@@ -1,8 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Art from '../../components/Art.astro';
-import { FEATURES, getPosts, formatDate, readTime, tagColor } from '../../site';
+import { FEATURES, getPosts, isoDate, readTime, tagSlug } from '../../site';
 
 export async function getStaticPaths() {
   if (!FEATURES.blog) return [];
@@ -17,54 +16,89 @@ export async function getStaticPaths() {
 
 const { post, prev, next } = Astro.props;
 const { Content } = await render(post);
-const { title, date, description, tags, cover, art, sticker } = post.data;
-const color = tagColor(tags[0]);
+const { title, date, description, tags, piece, art, sticker } = post.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base title={title} description={description} nav="blog">
-  <article class="page">
-    <div class="post-hero">
-      <div>
-        <h1>{title}</h1>
-        <div class="squiggle"></div>
-        <div class="post-meta">
-          <time datetime={date.toISOString()}>{formatDate(date)}</time>
-          <span class="sep">|</span>
-          <span>{readTime(post)}</span>
-          <span class="sep">|</span>
-          {tags.map((t, i) => (
-            <span class:list={['tag-pill', { plain: i > 0 }]} style={i === 0 ? `--c:${color}` : undefined}>{t}</span>
-          ))}
-        </div>
-        <p class="lede">{description}</p>
+  <article class="article">
+    <div class="head">
+      <a class="muted crumb" href={`${base}/blog/`}>~/blog/<span>{post.id}</span></a>
+      <h1>{title}</h1>
+      <div class="muted meta">
+        <time datetime={date.toISOString()}>{isoDate(date)}</time>
+        <span>·</span>
+        <span>{readTime(post)}</span>
+        <span>·</span>
+        <span class="tags">{tags.map((t) => <span>{tagSlug(t)}</span>)}</span>
       </div>
-      <div class="post-art">
-        <div class="frame">
-          <Art cover={cover} color={color} label={art} />
-        </div>
-        {sticker && <div class="sticky" aria-hidden="true">{sticker.replace(/\\n/g, '\n')}</div>}
-      </div>
+      <p class="muted lede">{description}</p>
     </div>
+
+    <figure>
+      <div class="art" aria-hidden="true">
+        <ascii-art piece={piece} mono="" label={art}></ascii-art>
+      </div>
+      <figcaption class="muted">
+        <span>fig. {art}</span>
+        {sticker && <span>“{sticker}”</span>}
+      </figcaption>
+    </figure>
 
     <div class="prose">
       <Content />
     </div>
 
     <footer class="post-foot">
-      <a class="btn" href={`${base}/blog/`}>← Back to Blog</a>
       {prev.id !== post.id && (
         <div class="adjacent">
-          <a class="adj" href={`${base}/blog/${prev.id}/`}>
-            <Art class="thumb" cover={prev.data.cover} color={tagColor(prev.data.tags[0])} small />
-            <span class="text"><small>Previous Post</small><b>{prev.data.title}</b></span>
+          <a href={`${base}/blog/${prev.id}/`}>
+            <span class="muted small">← previous</span>
+            <b>{prev.data.title}</b>
           </a>
-          <a class="adj" href={`${base}/blog/${next.id}/`}>
-            <Art class="thumb" cover={next.data.cover} color={tagColor(next.data.tags[0])} small />
-            <span class="text"><small>Next Post</small><b>{next.data.title}</b></span>
-            <span class="arrow">→</span>
+          <a class="next" href={`${base}/blog/${next.id}/`}>
+            <span class="muted small">next →</span>
+            <b>{next.data.title}</b>
           </a>
         </div>
       )}
+      <a class="muted" href={`${base}/blog/`}>$ cd ..</a>
     </footer>
   </article>
 </Base>
+
+<style>
+  .article {
+    width: 100%; max-width: 760px; margin: 0 auto; flex: 1;
+    padding: clamp(32px, 6vw, 64px) var(--gutter);
+    display: flex; flex-direction: column; gap: 28px;
+  }
+  .head { display: flex; flex-direction: column; gap: 14px; }
+  .crumb { align-self: flex-start; }
+  .crumb span { color: var(--ink); }
+  .crumb:hover span { color: inherit; }
+  h1 {
+    margin: 0; font-family: var(--sans); letter-spacing: -0.025em;
+    font-size: clamp(28px, 5vw, 44px); line-height: 1.1; font-weight: 700; text-wrap: balance;
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .tags { display: flex; gap: 10px; }
+  .lede { margin: 0; font-size: 15px; line-height: 1.7; text-wrap: pretty; }
+
+  figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .art {
+    height: 220px; overflow: hidden; display: flex; justify-content: center; align-items: center;
+    border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line);
+    color: var(--art); font-size: 7px;
+  }
+  figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+
+  .post-foot {
+    display: flex; flex-direction: column; gap: 18px; margin-top: 20px; padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .adjacent { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+  .adjacent a { display: flex; flex-direction: column; gap: 2px; }
+  .adjacent .next { text-align: right; }
+  .small { font-size: 12px; }
+  .post-foot > a { align-self: flex-start; }
+</style>

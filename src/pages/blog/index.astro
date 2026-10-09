@@ -1,70 +1,65 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Art from '../../components/Art.astro';
-import { FEATURES, BLOG_TAGS, getPosts, formatDate, tagColor } from '../../site';
+import { FEATURES, BLOG_TAGS, getPosts, isoDate, readTime, tagSlug } from '../../site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 if (!FEATURES.blog) return Astro.redirect(`${base}/`);
 const posts = await getPosts();
-const tags = ['All', ...BLOG_TAGS];
+const tags = [
+  { key: 'All', label: 'all', count: posts.length },
+  ...BLOG_TAGS.map((t) => ({ key: t, label: t.toLowerCase(), count: posts.filter((p) => p.data.tags.includes(t)).length })),
+];
 ---
 <Base title="Blog" nav="blog">
   <main class="page">
     <div class="page-head">
-      <div>
-        <h1 class="page-title">Recent Posts</h1>
-        <div class="squiggle" style="width:min(240px,60%);background:var(--pink);margin-top:10px"></div>
-      </div>
-      <div class="speech" aria-hidden="true">NOTES<br />IDEAS<br />EXPERIMENTS…</div>
+      <span class="muted">$ ls ~/blog</span>
+      <h1>recent posts</h1>
+      <span class="muted">notes, ideas, experiments…</span>
     </div>
 
-    <div class="filters">
+    <div class="controls">
       <label class="search">
-        <span class="lens"></span>
-        <span class="sr-only">Search posts</span>
-        <input type="search" placeholder="Search posts…" data-search />
+        <span class="muted">&gt;</span>
+        <input type="search" placeholder="grep posts…" aria-label="Search posts" data-search />
       </label>
-      <div class="chips" role="group" aria-label="Filter by topic">
+      <div class="filters" role="group" aria-label="Filter by topic">
         {tags.map((t) => (
-          <button type="button" class="chip" data-tag={t} aria-pressed={t === 'All' ? 'true' : 'false'}>{t}</button>
+          <button type="button" class="plain-btn" data-tag={t.key} aria-pressed={t.key === 'All' ? 'true' : 'false'}>[<span class="mark">*</span>{t.label} {t.count}]</button>
         ))}
       </div>
     </div>
 
-    <div class="post-grid">
+    <div class="rows">
       {posts.map((p) => (
-        <a class="post-card" href={`${base}/blog/${p.id}/`} data-post data-title={p.data.title.toLowerCase()} data-tags={JSON.stringify(p.data.tags)}>
-          <Art class="cover" cover={p.data.cover} color={tagColor(p.data.tags[0])} label={p.data.art} />
-          <div class="meta">
-            <div class="meta-top">
-              <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
-              <span class="tag-pill" style={`--c:${tagColor(p.data.tags[0])}`}>{p.data.tags[0]}</span>
-            </div>
-            <div class="meta-bottom">
-              <h3>{p.data.title}</h3>
-              <span class="arrow">→</span>
-            </div>
-          </div>
+        <a class="row post" href={`${base}/blog/${p.id}/`} data-post data-title={p.data.title.toLowerCase()} data-tags={JSON.stringify(p.data.tags)}>
+          <time class="muted" datetime={p.data.date.toISOString()}>{isoDate(p.data.date)}</time>
+          <span class="title">{p.data.title}</span>
+          <span class="muted meta">
+            <span>{tagSlug(p.data.tags[0])}</span>
+            <span>{readTime(p)}</span>
+          </span>
         </a>
       ))}
-      <div class="grid-sticky" data-sticky aria-hidden="true">
-        <div class="sticky">I NEED<br />TO WRITE<br />MORE…</div>
-      </div>
+      <div class="empty" data-empty hidden>grep: no matches. nothing here… yet. try another search.</div>
     </div>
 
-    <div class="empty" data-empty hidden>Nothing here… yet! Try another search.</div>
-
-    <div class="blog-foot">
-      <span class="count-label" data-count aria-live="polite">{posts.length} of {posts.length} posts · all topics</span>
-    </div>
+    <span class="count" data-count aria-live="polite">{posts.length} of {posts.length} posts · all topics</span>
   </main>
 </Base>
 
+<style>
+  .controls { display: flex; flex-direction: column; gap: 14px; }
+  .post { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 16px 0; }
+  .post time { flex: none; }
+  .title { font-family: var(--sans); letter-spacing: -0.02em; font-weight: 700; flex: 1 1 280px; min-width: 0; text-wrap: pretty; }
+  .meta { flex: none; display: flex; gap: 14px; }
+</style>
+
 <script>
-  const cards = [...document.querySelectorAll<HTMLElement>('[data-post]')];
+  const posts = [...document.querySelectorAll<HTMLElement>('[data-post]')];
   const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-tag]')];
   const search = document.querySelector<HTMLInputElement>('[data-search]')!;
-  const sticky = document.querySelector<HTMLElement>('[data-sticky]')!;
   const empty = document.querySelector<HTMLElement>('[data-empty]')!;
   const count = document.querySelector<HTMLElement>('[data-count]')!;
   let tag = 'All';
@@ -72,18 +67,16 @@ const tags = ['All', ...BLOG_TAGS];
   function apply() {
     const q = search.value.trim().toLowerCase();
     let shown = 0;
-    for (const card of cards) {
-      const tags: string[] = JSON.parse(card.dataset.tags!);
+    for (const post of posts) {
+      const tags: string[] = JSON.parse(post.dataset.tags!);
       const ok = (tag === 'All' || tags.includes(tag)) &&
-        (!q || card.dataset.title!.includes(q) || tags.some((t) => t.toLowerCase().includes(q)));
-      card.hidden = !ok;
+        (!q || post.dataset.title!.includes(q) || tags.some((t) => t.toLowerCase().includes(q)));
+      post.hidden = !ok;
       if (ok) shown++;
     }
     for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.tag === tag));
-    // The sticky note fills the last grid slot when the row isn't full.
-    sticky.hidden = shown === 0 || shown % 3 === 0;
     empty.hidden = shown !== 0;
-    count.textContent = `${shown} of ${cards.length} posts · ${tag === 'All' ? 'all topics' : tag}`;
+    count.textContent = `${shown} of ${posts.length} posts · ${tag === 'All' ? 'all topics' : tag.toLowerCase()}`;
   }
 
   for (const c of chips) c.addEventListener('click', () => { tag = c.dataset.tag!; apply(); });

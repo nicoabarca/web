@@ -1,32 +1,26 @@
 ---
-import '@fontsource/rubik/400.css';
-import '@fontsource/rubik/500.css';
-import '@fontsource/rubik/600.css';
-import '@fontsource/rubik/700.css';
-import '@fontsource/rubik/800.css';
-import '@fontsource/rubik/900.css';
-import '@fontsource/rubik/400-italic.css';
-import '@fontsource/rubik/500-italic.css';
-import '@fontsource/permanent-marker/400.css';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/600.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/inter/400-italic.css';
+import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/700.css';
 import '../styles/global.css';
 import { SITE, FEATURES } from '../site';
 
 interface Props {
   title?: string;
   description?: string;
-  nav: 'about' | 'blog' | 'reads';
+  nav?: 'blog' | 'projects';
 }
 
 const { title, description = SITE.description, nav } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.name}` : SITE.name;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const links = [
-  { id: 'about', label: 'About', href: `${base}/` },
-  { id: 'blog', label: 'Blog', href: `${base}/blog/`, on: FEATURES.blog },
-  { id: 'reads', label: 'Reads', href: `${base}/reads/`, on: FEATURES.reads },
-].filter((l) => l.on !== false);
+  { id: 'blog', label: '[blog]', href: `${base}/blog/`, on: FEATURES.blog },
+  { id: 'projects', label: '[projects]', href: `${base}/projects/`, on: true },
+].filter((l) => l.on);
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -44,29 +38,43 @@ const links = [
         document.documentElement.dataset.theme = t;
       })();
     </script>
+    <script is:inline type="module" src="https://ascii.rest/ascii.js"></script>
   </head>
   <body>
     <div class="site">
       <header class="site-header">
-        <a class="brand" href={`${base}/`}>{SITE.handle}</a>
-        <nav class="site-nav" aria-label="Main">
+        <a class="brand" href={`${base}/`}>{SITE.githubUser}</a>
+        <button class="menu-toggle plain-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+          [ <span class="label-closed">menu</span><span class="label-open">close</span> ]
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Main">
           {links.map((l) => (
-            <a class="nav-link" href={l.href} aria-current={nav === l.id ? 'page' : undefined}>{l.label}</a>
+            <a href={l.href} aria-current={nav === l.id ? 'page' : undefined}>{l.label}</a>
           ))}
-          <button class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode" data-theme-toggle>
-            <span class="knob"></span>
+          <button class="plain-btn" type="button" aria-label="Toggle theme" data-theme-toggle>
+            [ <span class="label-light">dark</span><span class="label-dark">light</span> ]
           </button>
         </nav>
       </header>
       <slot />
-      <footer class="site-footer">Made with love ❤️</footer>
+      <footer class="site-footer">
+        <span>made with &lt;3</span>
+        <span>art: <a class="muted" href="https://ascii.rest/" target="_blank" rel="noopener">ascii.rest</a></span>
+      </footer>
     </div>
     <script is:inline>
-      document.querySelector('[data-theme-toggle]').addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('theme', next); } catch {}
-      });
+      (() => {
+        const root = document.documentElement;
+        document.querySelector('[data-theme-toggle]').addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try { localStorage.setItem('theme', next); } catch {}
+        });
+        const menu = document.querySelector('[data-menu-toggle]');
+        menu.addEventListener('click', () => {
+          menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+        });
+      })();
     </script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 # Nicolás Abarca: personal site + blog
 
-This is a comic / neo-brutalist personal site built with [Astro](https://astro.build). It has light and dark themes and works on phones and desktops.
+This is a minimal, terminal-flavoured personal site built with [Astro](https://astro.build). It has light and dark themes and works on phones and desktops.
 
 ## Commands
 
@@ -16,20 +16,21 @@ npm run preview
 | What | Where |
 | --- | --- |
 | Blog posts | `src/content/blog/*.md`: one file per post; the file name becomes the URL slug |
-| Projects (home page) | `src/data/projects.json`: `rank` sets the order, the top 5 appear on the home page, and "All projects →" only shows when there are more than 5 |
-| Recent reads | `src/data/reads.json`: `type` is `book` or `post`; `date` is `YYYY-MM` |
-| Name, socials, tag colours | `src/site.ts` |
+| Projects (`/projects/`) | `src/data/projects.json`: `rank` sets the order |
+| Recent reads (`/reads/`, not linked from the nav) | `src/data/reads.json`: `type` is `book` or `post`; `date` is `YYYY-MM` |
+| Name, socials, blog filter tags | `src/site.ts` |
+| Show or hide the blog and reads | `FEATURES` in `src/site.ts`: a disabled section drops out of the nav and its pages redirect home |
 
-Post frontmatter: `title`, `date`, `description` (the intro under the title), `tags` (the first tag sets the colour), and optional `cover` (an image path under `public/`), `art`, `sticker`, `readTime` and `draft`.
+Post frontmatter: `title`, `date`, `description` (the intro under the title), `tags` (the first tag is shown on the blog list), and optional `piece` (an [ascii.rest](https://ascii.rest/) piece drawn above the post), `art` (the figure caption), `sticker` (a quote beside the caption), `readTime` and `draft`.
 
 Inside a post you can use these HTML blocks. Leave blank lines around the Markdown inside them:
 
-- `<section class="split"> <div>…</div> <aside class="callout blue|yellow|pink" data-label="Aside">…</aside> </section>`: text with a side callout. Add the `pinned` class for the pin dot.
+- `<section class="split"> <div>…</div> <aside class="callout" data-label="aside">…</aside> </section>`: text with a side box. Add the `note` class for a dashed box.
 - `<div class="code-split"><div class="code-col">` … code fence … `</div><div class="side-col">…</div></div>`: a code block with a side column.
-- `<div class="scribble">TEXT ↓</div>`: a handwritten note above a code block.
-- `<mark>` highlights text, and `<code class="pink">` gives a pink inline code chip.
+- A code fence can carry a title for its top bar: ```` ```ts title="// store data locally ↓" ````.
+- `<mark>` highlights text, and `<code class="hl">` gives a filled inline code chip.
 
-`##` headings are numbered automatically, and their badge colours cycle.
+`##` headings are numbered automatically.
 
-All posts, projects and reads are placeholders. Replace them with your own.
+The reads in `src/data/reads.json` are placeholders. Replace them with your own.
 

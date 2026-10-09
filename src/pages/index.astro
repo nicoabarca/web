@@ -1,81 +1,104 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Art from '../components/Art.astro';
-import { SITE, FEATURES, HOME_LIMIT, getPosts, formatDate, tagColor } from '../site';
+import { SITE, FEATURES, getPosts, readTime, isoDate } from '../site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const allProjects = (await getCollection('projects')).map((p) => p.data).sort((a, b) => a.rank - b.rank);
-const projects = allProjects.slice(0, HOME_LIMIT);
-const hasMoreProjects = allProjects.length > HOME_LIMIT;
-const homePosts = FEATURES.blog ? (await getPosts()).slice(0, HOME_LIMIT) : [];
+const posts = FEATURES.blog ? (await getPosts()).slice(0, 3) : [];
 ---
-<Base nav="about">
-  <main class="home">
-    <div class="hero">
-      <div>
-        <h1>Nicolás<br />Abarca</h1>
-        <div class="squiggle"></div>
-        <p class="tagline">Master's student in Computer Science</p>
-        <p class="intro">Here you'll find my projects, some writing (mostly about software) and a few thoughts on life. If you're a human: hello! If you're a robot: beep boop.</p>
-        <div class="socials">
-          <a class="social" href={SITE.github} target="_blank" rel="noopener">
-            <span class="badge" style="--c:var(--yellow)">GH</span>
-            <span class="text"><b>GitHub</b><small>@{SITE.githubUser}</small></span>
-          </a>
-          <a class="social" href={SITE.linkedin} target="_blank" rel="noopener">
-            <span class="badge" style="--c:var(--blue)">in</span>
-            <span class="text"><b>LinkedIn</b><small>{SITE.name}</small></span>
-          </a>
-        </div>
-      </div>
-      <div class="portrait-wrap">
-        <div class="polaroid">
-          <div class="photo"><img src={`${base}/portrait.jpg`} alt="Comic-style portrait of Nicolás Abarca" width="900" height="675" /></div>
-        </div>
-        <div class="starburst" aria-hidden="true"><div>FROM<br />CHILE<br />🇨🇱</div></div>
+<Base>
+  <section class="hero">
+    <div class="art" aria-hidden="true">
+      <div class="art-inner">
+        <ascii-art piece="ocean-sunset" label="ascii landscape"></ascii-art>
       </div>
     </div>
+    <div class="card-wrap">
+      <div class="card-stack">
+        <div class="shade" aria-hidden="true">{'▒'.repeat(5000)}</div>
+        <div class="card">
+          <h1>{SITE.name}</h1>
+          <p>I'm a software engineer focused on full-stack development. Alongside that, I'm pursuing a master's degree with research in process mining.</p>
+          <p>Here you'll find my projects, some writing and a few thoughts on life. If you're a human: hello! If you're a robot: beep boop.</p>
+          <div class="links">
+            <a href={SITE.github} target="_blank" rel="noopener">[github ↗]</a>
+            <a href={SITE.linkedin} target="_blank" rel="noopener">[linkedin ↗]</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <div class="home-cols">
-      <section style="--c:var(--yellow)">
-        <div class="col-head">
-          <h2>Projects</h2>
-          {hasMoreProjects && <a href={SITE.allProjects} target="_blank" rel="noopener">All projects →</a>}
-        </div>
-        <div class="squiggle" style="width:130px"></div>
-        <div class="list-box">
-          {projects.map((p) => (
-            <a class="home-row row-link" href={p.url} target="_blank" rel="noopener">
-              <span class="dot" style={`--c:var(--${p.color})`}></span>
-              <span class="body">
-                <span class="name">{p.name}</span>
-                <span class="desc">{p.desc}</span>
-              </span>
-              <span class="gh">GitHub ↗</span>
-            </a>
-          ))}
-        </div>
-      </section>
-      {FEATURES.blog && <section style="--c:var(--pink)">
-        <div class="col-head">
-          <h2>Blog</h2>
-          <a href={`${base}/blog/`}>All posts →</a>
-        </div>
-        <div class="squiggle" style="width:90px"></div>
-        <div class="list-box">
-          {homePosts.map((p) => (
-            <a class="home-row post row-link" href={`${base}/blog/${p.id}/`}>
-              <Art class="thumb" cover={p.data.cover} color={tagColor(p.data.tags[0])} small />
-              <span class="body">
-                <span class="title">{p.data.title}</span>
-                <time class="date" datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
-              </span>
-              <span class="arrow">→</span>
-            </a>
-          ))}
-        </div>
-      </section>}
+  {posts.length > 0 && (
+  <main class="recent">
+    <div class="rule">
+      <span class="muted">──</span>
+      <h2>recent posts</h2>
+      <span class="muted fill">{'─'.repeat(120)}</span>
     </div>
+    <div class="posts">
+      {posts.map((p) => (
+        <a class="post" href={`${base}/blog/${p.id}/`}>
+          <time class="muted" datetime={p.data.date.toISOString()}>{isoDate(p.data.date)}</time>
+          <span class="title">{p.data.title}</span>
+          <span class="muted">{readTime(p)}</span>
+        </a>
+      ))}
+    </div>
+    <a class="muted all" href={`${base}/blog/`}>[all posts →]</a>
   </main>
+  )}
 </Base>
+
+<style>
+  .hero {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(110px, 16vw, 170px) 1fr 1fr;
+  }
+  .art { grid-row: 1 / 3; grid-column: 1; position: relative; z-index: 0; overflow: hidden; pointer-events: none; }
+  .art-inner {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: max(100%, 1100px); height: max(100%, 560px); display: flex; justify-content: center;
+  }
+  .art-inner ascii-art { display: block; width: 100%; height: 100%; }
+
+  .card-wrap {
+    grid-row: 2 / 4; grid-column: 1; position: relative; z-index: 1;
+    width: 100%; max-width: 760px; margin: 0 auto; padding: 0 var(--gutter) 14px;
+  }
+  .card-stack { position: relative; isolation: isolate; width: calc(100% - 2ch); }
+  .shade {
+    position: absolute; z-index: -1; top: 1em; left: 2ch; right: -2ch; bottom: -1em; overflow: hidden;
+    font-size: 14px; line-height: 1; word-break: break-all; color: var(--muted);
+    user-select: none; pointer-events: none;
+  }
+  .card {
+    padding: clamp(20px, 3vw, 32px); display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+    background: var(--bg); border: 1px solid var(--ink);
+  }
+  h1 {
+    margin: 0; font-family: var(--sans); letter-spacing: -0.045em;
+    font-size: clamp(30px, 4.2vw, 48px); line-height: 1; font-weight: 700; text-wrap: balance;
+  }
+  .card p { margin: 0; font-size: 15px; color: var(--muted); text-wrap: pretty; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+  .recent {
+    width: 100%; max-width: 760px; margin: 0 auto; flex: 1;
+    padding: clamp(40px, 7vw, 72px) var(--gutter);
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .rule { display: flex; gap: 10px; align-items: center; white-space: nowrap; overflow: hidden; }
+  .rule h2 { margin: 0; font-family: var(--sans); letter-spacing: -0.02em; font-size: 14px; font-weight: 700; }
+  .rule .fill { flex: 1; overflow: hidden; }
+  .posts { display: flex; flex-direction: column; }
+  .post {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px;
+    padding: 12px 0; border-bottom: 1px dashed var(--line);
+  }
+  .post > .muted { flex: none; }
+  .post .title {
+    font-family: var(--sans); letter-spacing: -0.01em; font-weight: 600; font-size: 15px;
+    flex: 1 1 260px; min-width: 0; text-wrap: pretty;
+  }
+  .all { align-self: flex-start; }
+</style>

@@ -1,5 +1,5 @@
 [
-  { "id": "prodiff", "name": "prodiff", "desc": "Local analysis tool for detecting process differences between variants", "url": "https://github.com/nicoabarca/prodiff", "color": "pink", "rank": 1 },
-  { "id": "process-performance-indicators", "name": "process-performance-indicators", "desc": "Python library for calculating process performance indicators", "url": "https://github.com/nicoabarca/process-performance-indicators", "color": "blue", "rank": 2 },
-  { "id": "mpvis", "name": "mpvis", "desc": "Python library for multi-perspective process visualization", "url": "https://github.com/nicoabarca/mpvis", "color": "yellow", "rank": 3 }
+  { "id": "prodiff", "name": "prodiff", "desc": "Local analysis tool for detecting process differences between variants", "url": "https://github.com/nicoabarca/prodiff", "rank": 1 },
+  { "id": "process-performance-indicators", "name": "process-performance-indicators", "desc": "Python library for calculating process performance indicators", "url": "https://github.com/nicoabarca/process-performance-indicators", "rank": 2 },
+  { "id": "mpvis", "name": "mpvis", "desc": "Python library for multi-perspective process visualization", "url": "https://github.com/nicoabarca/mpvis", "rank": 3 }
 ]

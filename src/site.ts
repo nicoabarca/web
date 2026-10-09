@@ -2,12 +2,10 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const SITE = {
   name: 'Nicolás Abarca',
-  handle: 'nicoabarca',
   description: 'Engineer, builder, writer. Notes on software, data, process mining and things I am learning.',
   github: 'https://github.com/nicoabarca',
   githubUser: 'nicoabarca',
   linkedin: 'https://www.linkedin.com/in/nicolas-a-08b9a312b',
-  allProjects: 'https://github.com/nicoabarca?tab=repositories',
 };
 
 /** Sections that are hidden until they have content. Disabled pages redirect home and drop out of the nav. */
@@ -16,24 +14,13 @@ export const FEATURES = {
   reads: false,
 };
 
-export const HOME_LIMIT = 5;
-
-/** Tag → accent colour. Unknown tags fall back to yellow. */
-export const TAG_COLORS: Record<string, string> = {
-  'Process Mining': 'var(--yellow)',
-  'Web Dev': 'var(--blue)',
-  Writing: 'var(--pink)',
-  Research: 'var(--green)',
-  Data: 'var(--yellow)',
-};
-
-/** Tags offered as filters on the blog page (after "All"). */
+/** Tags offered as filters on the blog page (after "all"). */
 export const BLOG_TAGS = ['Process Mining', 'Web Dev', 'Data', 'Research', 'Writing'];
 
-export const tagColor = (tag: string) => TAG_COLORS[tag] ?? 'var(--yellow)';
+/** "Web Dev" → "#web-dev" */
+export const tagSlug = (tag: string) => '#' + tag.toLowerCase().replace(/\s+/g, '-');
 
-export const formatDate = (d: Date) =>
-  d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
 export const formatMonth = (ym: string) => {
   const [y, m] = ym.split('-').map(Number);

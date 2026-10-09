@@ -9,13 +9,13 @@ const blog = defineCollection({
     date: z.coerce.date(),
     /** Short intro shown under the title on the post page. */
     description: z.string(),
-    /** First tag is the primary one: it sets the post colour and is used by the blog filters. */
+    /** First tag is the primary one: it is shown on the blog list and used by the filters. */
     tags: z.array(z.string()).min(1),
-    /** Optional cover image path (under /public). Without it a comic halftone placeholder is drawn. */
-    cover: z.string().optional(),
-    /** Label shown on the placeholder art when there is no cover. */
+    /** ascii.rest piece drawn at the top of the post page, e.g. "flow-field". */
+    piece: z.string().default('flow-field'),
+    /** Figure caption for the art. */
     art: z.string().default('illustration'),
-    /** Optional sticky-note text beside the cover on the post page. Use \n for line breaks. */
+    /** Optional quote shown at the right of the figure caption. */
     sticker: z.string().optional(),
     /** Overrides the computed reading time, e.g. "6 min read". */
     readTime: z.string().optional(),
@@ -29,8 +29,7 @@ const projects = defineCollection({
     name: z.string(),
     desc: z.string(),
     url: z.string().url(),
-    color: z.enum(['yellow', 'blue', 'pink', 'green']),
-    /** Lower = more important. The home page shows the top 5. */
+    /** Lower = listed first. */
     rank: z.number(),
   }),
 });
@@ -45,7 +44,6 @@ const reads = defineCollection({
     date: z.string().regex(/^\d{4}-\d{2}$/),
     note: z.string(),
     url: z.string(),
-    cover: z.string().optional(),
   }),
 });
 
