@@ -24,9 +24,9 @@ Here I'll try to:
 - Improve my writing in english.
 - A lot of people I look up to have amazing personal blogs. Why not join them?
 
-## AI ethics
+## AI use
 
-**Programming.** Who codes by hand nowadays? Almost no one.
+**Coding.** Who codes by hand nowadays? Almost no one.
 
 **Blog posts proofreading.** I don't want blog posts to have silly grammatical errors. 
 
