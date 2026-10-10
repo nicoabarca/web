@@ -82,6 +82,18 @@ a.muted:hover { color: var(--accent); }
   color: var(--muted); font-size: 12px;
 }
 
+/* ---------- Page transitions ---------- */
+/* Cross-document view transitions; browsers without them navigate as before. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  /* The header is the same on every page, so it holds still while the page below changes. */
+  .site-header { view-transition-name: site-header; }
+  ::view-transition-old(root) { animation: 90ms ease-in both page-out; }
+  ::view-transition-new(root) { animation: 210ms ease-out 90ms both page-in; }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+
 /* ---------- Page scaffolding ---------- */
 .page {
   width: 100%; max-width: 820px; margin: 0 auto; flex: 1;
