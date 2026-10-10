@@ -24,16 +24,8 @@ Here I'll try to:
 - Improve my writing in english.
 - A lot of people I look up to have amazing personal blogs. Why not join them?
 
-## AI use
-
-**Coding.** Who codes by hand nowadays? Almost no one.
-
-**Blog posts proofreading.** I don't want blog posts to have silly grammatical errors. 
-
-I respect your time and intelect, so don´t expect 100% AI slop content in here.
-
 ## Say hi
 
-If something here is useful, wrong, or just interesting, tell me on [GitHub](https://github.com/nicoabarca) or [LinkedIn](https://www.linkedin.com/in/nicolas-a-08b9a312b).
+If something here is useful, wrong, or just interesting, tell me on my socials.
 
 Thanks for stopping by. Besos!
