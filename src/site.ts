@@ -9,7 +9,7 @@ export const SITE = {
 };
 
 /** Tags offered as filters on the blog page (after "all"). */
-export const BLOG_TAGS = ['Writing'];
+export const BLOG_TAGS = ['Writing', 'Life'];
 
 /** "Web Dev" → "#web-dev" */
 export const tagSlug = (tag: string) => '#' + tag.toLowerCase().replace(/\s+/g, '-');
